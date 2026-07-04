@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Europe Mapping Source</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+input {
+    width: 80%;
+    padding: 10px;
+    margin: 10px;
+    border-radius: 8px;
+}
+
+button {
+    padding: 10px 15px;
+    background: #38bdf8;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#output {
+    text-align: left;
+    max-width: 700px;
+    margin: 20px auto;
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.yes { color: #22c55e; }
+.no { color: #ef4444; }
+.unknown { color: #facc15; }
+</style>
+</head>
+
+<body>
+
+<h1>🌍 Europe Mapping Source</h1>
+
+<input id="q" placeholder="Ask anything about countries..."/>
+<br>
+<button onclick="run()">Run</button>
+
+<div id="output"></div>
+
+<script>
+
+// Europe list
+const countries = [
+"Albania","Andorra","Austria","Belarus","Belgium","Bosnia and Herzegovina",
+"Bulgaria","Croatia","Cyprus","Czechia","Denmark","Estonia","Finland",
+"France","Germany","Greece","Hungary","Iceland","Ireland","Italy","Kosovo",
+"Latvia","Liechtenstein","Lithuania","Luxembourg","Malta","Moldova",
+"Monaco","Montenegro","Netherlands","North Macedonia","Norway","Poland",
+"Portugal","Romania","Russia","San Marino","Serbia","Slovakia","Slovenia",
+"Spain","Sweden","Switzerland","Ukraine","United Kingdom","Vatican City"
+];
+
+// --- FAKE KNOWLEDGE ENGINE (expandable) ---
+const knowledge = {
+    "bhutan_recognition": {
+        type: "boolean_map",
+        yes: ["Serbia","France","Germany","Netherlands","Spain","Italy","United Kingdom"],
+        no: ["Kosovo"]
+    },
+    "population": {
+        type: "number_map",
+        data: {
+            "Germany": 83,
+            "France": 68,
+            "Italy": 58,
+            "Spain": 48
+        }
+    },
+    "capital": {
+        type: "text_map",
+        data: {
+            "France": "Paris",
+            "Germany": "Berlin",
+            "Italy": "Rome"
+        }
+    }
+};
+
+// --- SIMPLE QUESTION DETECTOR ---
+function detectTopic(q) {
+    q = q.toLowerCase();
+
+    if (q.includes("bhutan") && q.includes("recogn")) return "bhutan_recognition";
+    if (q.includes("population")) return "population";
+    if (q.includes("capital")) return "capital";
+
+    return null;
+}
+
+// --- MAIN ENGINE ---
+function run() {
+    const q = document.getElementById("q").value;
+    const output = document.getElementById("output");
+    const topic = detectTopic(q);
+
+    output.innerHTML = "<h3>Results:</h3>";
+
+    countries.forEach(c => {
+        let result = "Unknown";
+        let cls = "unknown";
+
+        if (topic && knowledge[topic].type === "boolean_map") {
+            const k = knowledge[topic];
+            if (k.yes.includes(c)) {
+                result = "Yes";
+                cls = "yes";
+            } 
+            else if (k.no.includes(c)) {
+                result = "No";
+                cls = "no";
+            }
+        }
+
+        else if (topic && knowledge[topic].type === "number_map") {
+            result = knowledge[topic].data[c] ?? "Unknown";
+            cls = isNaN(result) ? "unknown" : "yes";
+        }
+
+        else if (topic && knowledge[topic].type === "text_map") {
+            result = knowledge[topic].data[c] ?? "Unknown";
+            cls = result === "Unknown" ? "unknown" : "yes";
+        }
+
+        output.innerHTML += `<div class="${cls}">${c}: ${result}</div>`;
+    });
+}
+</script>
+
+</body>
+</html>
